@@ -1087,8 +1087,7 @@ function updateCamera() {
 }
 
 /* ============================== 12. BACKGROUND =================================== */
-/* Background is a single PNG (ASSET_PATHS.background), scrolled with a slight
-   parallax factor and tiled vertically so it repeats seamlessly as you climb. */
+/* Background is a single PNG (ASSET_PATHS.background) that stays still. */
 
 function drawBackground(cameraY) {
   const sprite = Sprites.background;
@@ -1098,17 +1097,11 @@ function drawBackground(cameraY) {
     return;
   }
 
-  // Scale the image to always cover the canvas width, then tile it vertically.
-  const scale = W / sprite.naturalWidth;
-  const tileH = sprite.naturalHeight * scale;
-  const parallaxY = cameraY * 0.5; // background scrolls slower than the world for a depth feel
-
-  const firstTile = Math.floor(parallaxY / tileH) - 1;
-  const lastTile = Math.floor((parallaxY + H) / tileH) + 1;
-  for (let i = firstTile; i <= lastTile; i++) {
-    const drawY = i * tileH - parallaxY;
-    ctx.drawImage(sprite, 0, drawY, W, tileH);
-  }
+  // The background stays still: one picture that always fills the whole game area
+  // (only the platforms, coins and the cat move as you climb).
+  const scale = Math.max(W / sprite.naturalWidth, H / sprite.naturalHeight);
+  const dw = sprite.naturalWidth * scale, dh = sprite.naturalHeight * scale;
+  ctx.drawImage(sprite, (W - dw) / 2, (H - dh) / 2, dw, dh);
 }
 
 /* ================================ 13. UI ===================================== */
