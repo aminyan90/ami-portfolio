@@ -3,7 +3,7 @@
    See HOW-TO-EDIT.html for step-by-step instructions.
 
    Each work is one block between { and }, followed by a comma.
-   - cat:      which tab it shows in: "web", "ad", "character", "other"
+   - cat:      which tab it shows in: "web", "campaign", "character", "other"
    - img:      the small square picture in the Items screen
    - gallery:  pictures in the Inspect window, in order:
                ["image path", "English caption", "日本語キャプション"],
@@ -14,7 +14,7 @@
 var TABS = [
   { id: "all", en: "All", ja: "すべて" },
   { id: "web", en: "Web Design", ja: "Webデザイン" },
-  { id: "ad", en: "Advertising", ja: "広告デザイン" },
+  { id: "campaign", en: "Advertising", ja: "広告デザイン" },
   { id: "character", en: "Character", ja: "キャラクター" },
   { id: "other", en: "Other Works", ja: "その他の作品" }
 ];
@@ -35,7 +35,7 @@ var ORDER = {
     "Kuramae Kindergarten",
     "Cat Jump",
   ],
-  ad: [   // Advertising
+  campaign: [   // Advertising
     "Seria",
     "JR East",
     "Dr Pepper",
@@ -225,8 +225,8 @@ var PROJECTS = [
 
   /* ======================= ADVERTISING DESIGN ======================= */
   {   // Seria
-    cat: "ad",
-    img: "images/works/seria/01-ad-1-chocolate.jpg",
+    cat: "campaign",
+    img: "images/works/seria/01-chocolate.jpg",
     name: { en: "Seria", ja: "Seria" },
     type: { en: "Newspaper ad series, 3 pieces", ja: "新聞広告シリーズ・3点" },
     year: "",
@@ -255,9 +255,9 @@ var PROJECTS = [
         ] }
     ],
     gallery: [
-      ["images/works/seria/01-ad-1-chocolate.jpg", "Ad 1: chocolate", "広告1：チョコレート"],
-      ["images/works/seria/02-ad-2-paper-flowers.jpg", "Ad 2: paper flowers", "広告2：ペーパーフラワー"],
-      ["images/works/seria/03-ad-3-crochet.jpg", "Ad 3: crochet", "広告3：あみぐるみ"],
+      ["images/works/seria/01-chocolate.jpg", "Ad 1: chocolate", "広告1：チョコレート"],
+      ["images/works/seria/02-paper-flowers.jpg", "Ad 2: paper flowers", "広告2：ペーパーフラワー"],
+      ["images/works/seria/03-crochet.jpg", "Ad 3: crochet", "広告3：あみぐるみ"],
       ["images/works/seria/04-handmade-chocolate-gift.jpg", "Handmade chocolate gift", "手作りチョコのギフト"],
       ["images/works/seria/05-handmade-paper-flower-bouque.jpg", "Handmade paper flower bouquet", "手作りペーパーフラワーの花束"],
       ["images/works/seria/06-handmade-crochet-bunny.jpg", "Handmade crochet bunny", "手作りのあみぐるみ"],
@@ -265,7 +265,7 @@ var PROJECTS = [
     ]
   },
   {   // JR East
-    cat: "ad",
+    cat: "campaign",
     img: "images/works/jr-east/01-in-the-station.jpg",
     name: { en: "JR East", ja: "JR東日本" },
     type: { en: "Station poster series featuring Ukima Park (浮間公園), 4 pieces", ja: "浮間公園を紹介する駅貼りポスター・4点" },
@@ -308,7 +308,7 @@ var PROJECTS = [
     ]
   },
   {   // Dr Pepper
-    cat: "ad",
+    cat: "campaign",
     img: "images/works/dr-pepper/01-magazine-spread.jpg",
     name: { en: "Dr Pepper", ja: "Dr Pepper" },
     type: { en: "Magazine ad", ja: "雑誌広告" },
@@ -339,7 +339,7 @@ var PROJECTS = [
     ],
     gallery: [
       ["images/works/dr-pepper/01-magazine-spread.jpg", "Magazine spread", "雑誌見開き"],
-      ["images/works/dr-pepper/02-final-ad.jpg", "Final ad", "完成広告"],
+      ["images/works/dr-pepper/02-final-design.jpg", "Final ad", "完成広告"],
       ["images/works/dr-pepper/03-characters-forming-d.jpg", "Characters forming \"D\"", "「D」を作るキャラクター"],
       ["images/works/dr-pepper/04-characters-forming-p.jpg", "Characters forming \"P\"", "「P」を作るキャラクター"],
       ["images/works/dr-pepper/05-product-with-neon-glow.jpg", "Product with neon glow", "ネオンをまとった商品"],
