@@ -80,6 +80,7 @@ var PROJECTS = [
       { en: "Cookie-themed user interface: warm browns and oranges carry the cozy, playful café feel", ja: "クッキーをモチーフにしたUI。温かいブラウンとオレンジで、居心地のよい楽しいカフェの雰囲気に" }
     ],
     result: { en: "", ja: "" },
+    note: { en: "The “COOKIE POCKET” logo lettering was provided by my teacher as part of the assignment. The website design and the Poki-kun mascot are my own.", ja: "「COOKIE POCKET」のロゴ文字は課題で提供された素材です。Webデザインとマスコットのポキくんは自作です。" },
     gallery: [
       ["images/works/cookie-pocket/01-mockup-pc-mobile.jpg", "Mockup (PC & mobile)", "モックアップ（PC・スマホ）"],
       ["images/works/cookie-pocket/02-website-pc.jpg", "Website (PC)", "Webサイト（PC）"],
@@ -369,6 +370,7 @@ var PROJECTS = [
       { en: "Warm cookie browns and a denim-blue pocket carry the café's cozy feel", ja: "クッキーの温かいブラウンとデニムブルーのポケットで、カフェの居心地のよさを" }
     ],
     result: { en: "", ja: "" },
+    note: { en: "The “COOKIE POCKET” lettering was provided by my teacher as part of the assignment. The character design is my own.", ja: "「COOKIE POCKET」のロゴ文字は課題で提供された素材です。キャラクターデザインは自作です。" },
     gallery: [
       ["images/works/poki-kun/01-expressions.jpg", "Expressions", "表情"],
       ["images/works/poki-kun/02-character-variations.jpg", "Seasonal variations: spring, summer, autumn, winter", "季節のバリエーション：春・夏・秋・冬"],
@@ -614,6 +616,7 @@ var PROJECTS = [
     process: [],
     points: [],
     result: { en: "", ja: "" },
+    note: { en: "The “COOKIE POCKET” lettering in the Cookie Pocket logo was provided by my teacher. The character is my own design.", ja: "Cookie Pocketロゴの「COOKIE POCKET」の文字は提供素材です。キャラクターは自作です。" },
     /* Logo wall: one line per logo -> ["image", "Name — description", "名前 — 説明"] */
     gallery: [
       ["images/works/logo-wall/holly-and-doby.png", "Holly & Doby — Holly for protection, a red ribbon for the bond between them", "Holly & Doby — 守りのヒイラギと、2人の絆を表す赤いリボン"],
