@@ -1,0 +1,489 @@
+/* =============================================================================
+   SLIME CAT CLIMB — Stylesheet
+   -----------------------------------------------------------------------------
+   COZY CAT CAFÉ — SOFT PASTEL CARD UI
+   Matches the reference mockup: cream background, white rounded cards with
+   soft shadows, a lavender/purple + pink + green pastel palette, bold rounded
+   sans-serif type, and colored rounded-square icon badges. No HTML structure,
+   IDs, or classes were changed — only visuals.
+
+   Structure of this file (search for these headers to jump around):
+     1. Fonts + CSS variables (palette lifted from the reference swatches)
+     2. Reset / base
+     3. #app-frame — the 3-column board from the wireframe
+     4. Left panel (treats / height / best stat cards)
+     5. Center column (lives row + game area)
+     6. Game area & canvas
+     7. Power-up status cards (INSIDE the canvas, top of game area)
+     8. Right panel (pause / help buttons)
+     9. Overlays (start / pause / game over / help-guide)
+    10. Responsive tweaks
+   ============================================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap');
+
+/* ============================ 1. FONTS + CSS VARIABLES ============================ */
+:root {
+  /* --- Palette, matched to the reference swatch row --- */
+  --cream: #fbf1e3;        /* page/app background */
+  --card: #fffaf2;         /* white-ish card surfaces */
+  --pink: #f5b7c4;
+  --pink-dark: #e8899e;
+  --lavender: #c6a8ea;
+  --lavender-dark: #a480d9;
+  --tan: #ddbd95;
+  --olive: #8b9a5c;
+  --sage: #bad3a2;
+  --peach: #f7c988;
+  --brown: #b98a5e;
+  --mauve: #9c8998;
+
+  --ink: #4b3b66;           /* deep plum — primary text */
+  --ink-light: #8577a0;     /* muted purple-gray — captions/labels */
+
+  /* --- Semantic roles used throughout the file --- */
+  --panel-outer: transparent;
+  --panel-inner: var(--card);
+  --panel-border: rgba(75, 59, 102, 0.08);
+
+  --parchment: var(--card);
+  --parchment-dark: #f6ead9;
+
+  --accent: var(--lavender-dark);       /* buttons / highlights */
+  --accent-dark: #8a6cc4;
+  --accent-soft: rgba(198, 168, 234, 0.25);
+
+  --shadow-soft: 0 6px 16px rgba(75, 59, 102, 0.10);
+  --shadow-btn: 0 4px 0 var(--accent-dark);
+
+  font-family: 'Baloo 2', 'Segoe UI Rounded', 'Comic Sans MS', system-ui, sans-serif;
+}
+
+/* ============================ 2. RESET / BASE ============================ */
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--cream);
+  touch-action: none;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+/* ======================== 3. APP FRAME (3-column board) ======================== */
+#app-frame {
+  width: 100vw;
+  height: 100vh;
+  display: grid;
+  /* Left panel and right panel are fixed-ish widths; center takes the rest.
+     Adjust these widths here if you want narrower/wider side panels. */
+  grid-template-columns: 220px 1fr 160px;
+  background: var(--cream);
+  overflow: hidden;
+  position: relative;
+}
+
+/* ============================ 4. LEFT PANEL ============================ */
+.left-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px 16px;
+}
+
+.stat-block {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  background: var(--card);
+  border-radius: 18px;
+  padding: 10px 14px;
+  box-shadow: var(--shadow-soft);
+}
+
+.stat-icon {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  padding: 8px;
+  border-radius: 14px;
+  background: var(--pink);
+  /* ASSET NOTE: this <img> reads assets/coin-icon.png, assets/height-icon.png,
+     and assets/best-icon.png. Suggest reskinning coin-icon.png as a paw/treat
+     mark, height-icon.png as a little mountain/shelf peak, and best-icon.png
+     as a trophy/star/ribbon — no code changes needed, just swap the PNGs.
+     Each stat gets its own badge color below (coin=pink, height=tan,
+     best=lavender), independent of what's actually drawn in the PNG. */
+}
+#height-stat .stat-icon { background: var(--tan); }
+#best-stat .stat-icon   { background: var(--lavender); }
+
+/* Number + small caption label, stacked, built with only CSS (no HTML edits):
+   the label text comes from a ::before pseudo-element, and the span becomes
+   a column flex box so the generated label lays out above the real number. */
+#coin-count, #height-count, #best-count {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1;
+}
+#coin-count::before, #height-count::before, #best-count::before {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-light);
+}
+#coin-count::before   { content: "Treats"; }
+#height-count::before { content: "Height"; }
+#best-count::before   { content: "Best"; }
+
+/* ============================ 5. CENTER COLUMN ============================ */
+/* Row layout: game canvas on the left, power-up status sidebar on the
+   right — the power-up cards used to float on top of the canvas; they now
+   live beside it instead, out of the way of gameplay. */
+.center-column {
+  position: relative; /* lets #powerup-status overlay the canvas again on small screens (see media query) */
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 14px 12px 12px;
+  min-width: 0; /* allows the canvas to shrink properly inside CSS grid */
+}
+
+#lives-row {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+
+    display: flex;
+    gap: 7px;
+
+    padding: 7px 16px;
+    border-radius: 999px;
+
+    background: var(--card);
+    box-shadow: var(--shadow-soft);
+
+    z-index: 10;
+}
+
+.life-dot {
+  width: 22px;
+  height: auto;
+  object-fit: contain;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+  /* Each life is a small cat-face icon: assets/life-icon.png while still
+     available, assets/life-icon-lost.png once spent (see renderLives() in
+     js/script.js). Swap those two PNGs to restyle. */
+}
+
+.life-dot.lost {
+  transform: scale(0.85);
+  opacity: 0.8;
+}
+
+/* ============================ 6. GAME AREA & CANVAS ============================ */
+#game-area {
+  position: relative;           /* anchor point for the lives row + overlays */
+  flex: 1 1 auto;                /* shares the row with #powerup-status, shrinks first */
+  min-width: 0;
+  width: 100%;
+  max-width: 640px;
+  height: 100%;
+  background: var(--panel-inner);
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: var(--shadow-soft);
+}
+
+canvas#gameCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* The visible café interior comes from assets/background.png, drawn every
+     frame in drawBackground() (js/script.js) — swap that file for shelves,
+     string lights, plants, etc. */
+}
+
+/* ============================ 7. POWER-UP STATUS (beside the game area) ============================ */
+/* A plain sidebar to the right of the canvas — no longer an overlay on top
+   of gameplay. Each card: a small icon, an uppercase label + green progress
+   bar, and a time readout. */
+#powerup-status {
+    flex: 0 0 168px;
+    width: 168px;
+    align-self: flex-start;
+    margin-top: 46px;       /* roughly lines up with the lives row above the canvas */
+
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.powerup-badge {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    background: var(--card);
+    padding: 7px 12px;
+    border-radius: 14px;
+    box-shadow: var(--shadow-soft);
+}
+
+.powerup-badge img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.powerup-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.powerup-label {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.powerup-badge .badge-bar {
+    width: 100%;
+    height: 7px;
+
+    background: var(--sage);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.powerup-badge .badge-bar-fill {
+    height: 100%;
+    background: var(--olive);
+    transition: width 0.1s linear;
+}
+
+.powerup-time {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-light);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* ============================ 8. RIGHT PANEL ============================ */
+.right-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 24px 16px;
+}
+
+.round-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: none;
+  background: var(--lavender-dark);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: 800;
+  box-shadow: 0 0 0 6px rgba(164, 128, 217, 0.22), var(--shadow-soft);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.round-btn:hover { transform: translateY(-2px) scale(1.05); }
+.round-btn:active { transform: translateY(1px) scale(0.95); }
+
+/* Language switch — links to the other localized version (index.html <-> ja/index.html) */
+.lang-link {
+  margin-top: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-light);
+  background: var(--card);
+  padding: 6px 12px;
+  border-radius: 999px;
+  box-shadow: var(--shadow-soft);
+  text-decoration: none;
+  text-align: center;
+  white-space: nowrap;
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+.lang-link:hover { color: var(--accent-dark); transform: translateY(-1px); }
+
+/* ============================ 9. OVERLAYS ============================ */
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(75, 59, 102, 0.35);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+  padding: 16px;
+}
+
+.overlay.hidden { display: none; }
+
+.overlay-card {
+  position: relative;
+  background: var(--card);
+  border-radius: 24px;
+  padding: 28px 28px 22px;
+  text-align: center;
+  max-width: 92%;
+  max-height: 90%;
+  overflow-y: auto;
+  box-shadow: 0 14px 40px rgba(75, 59, 102, 0.25);
+}
+
+.overlay-card h1 {
+  margin: 0 0 10px;
+  color: var(--ink);
+  font-family: 'Baloo 2', sans-serif;
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+}
+
+.overlay-card p {
+  color: var(--ink-light);
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 0 0 16px;
+}
+
+.primary-btn {
+  background: var(--lavender-dark);
+  border: none;
+  color: #fff;
+  font-weight: 800;
+  font-size: 15px;
+  padding: 11px 28px;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: var(--shadow-btn), 0 6px 10px rgba(75, 59, 102, 0.2);
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+  margin: 4px;
+}
+.primary-btn:hover { transform: translateY(-2px); }
+.primary-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--accent-dark); }
+
+.secondary-btn {
+  background: var(--card);
+  border: 2px solid var(--accent-soft);
+  color: var(--accent-dark);
+  font-weight: 700;
+  font-size: 14px;
+  padding: 9px 24px;
+  border-radius: 999px;
+  box-shadow: var(--shadow-soft);
+  transition: transform 0.1s ease;
+  margin: 4px;
+}
+.secondary-btn:hover { transform: translateY(-2px); }
+.secondary-btn:active { transform: translateY(1px); }
+
+/* ---- Help / guide overlay specifics ---- */
+.help-card { text-align: left; max-width: 420px; }
+.help-card h1 { text-align: center; }
+.help-card h2 {
+  font-size: 15px;
+  font-family: 'Baloo 2', sans-serif;
+  font-weight: 800;
+  color: var(--accent-dark);
+  margin: 16px 0 8px;
+  border-bottom: 2px solid var(--accent-soft);
+  padding-bottom: 4px;
+  letter-spacing: 0.2px;
+}
+.help-intro { font-size: 13px; }
+
+.help-list {
+  list-style: none;
+  margin: 0 0 6px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.help-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--ink);
+  line-height: 1.4;
+  background: var(--parchment-dark);
+  border-radius: 14px;
+  padding: 8px 12px;
+}
+
+.help-list img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  flex-shrink: 0;
+  padding: 4px;
+  background: var(--card);
+  border-radius: 10px;
+}
+
+/* ============================ 10. RESPONSIVE ============================ */
+@media (max-width: 760px) {
+  #app-frame {
+    grid-template-columns: 84px 1fr 64px;
+  }
+  .stat-block { padding: 6px 8px; gap: 6px; }
+  .stat-icon { width: 30px; height: 30px; padding: 5px; }
+  #coin-count, #height-count, #best-count { font-size: 14px; }
+  #coin-count::before, #height-count::before, #best-count::before { font-size: 8px; }
+  .left-panel, .right-panel { padding: 16px 8px; }
+  .round-btn { width: 38px; height: 38px; font-size: 16px; }
+  .overlay-card { padding: 20px 18px; }
+  .overlay-card h1 { font-size: 20px; }
+  /* Not enough room for a side-by-side sidebar on small screens — fall back
+     to a compact overlay centered above the canvas, like before. */
+  #powerup-status {
+    position: absolute;
+    top: 48px;
+    left: 50%;
+    transform: translateX(-50%);
+    flex: none;
+    width: min(190px, 88%);
+    margin-top: 0;
+    align-self: auto;
+    z-index: 5;
+  }
+}

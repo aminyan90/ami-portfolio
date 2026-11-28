@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ねこカフェ・クライム</title>
+<link rel="icon" type="image/x-icon" href="../assets/favicon.ico">
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!--
+    ==========================================================================
+    日本語版 — English version lives one folder up (../index.html).
+    Same HTML structure/IDs/classes as the English page (so css/style.css and
+    js/script.js in THIS folder work the same way) — only visible text is
+    translated. Game art is shared with the English version via ../assets/,
+    so nothing here duplicates the image files.
+
+    OVERALL LAYOUT — 3 columns, matching the provided wireframe:
+
+    [ LEFT PANEL ]   [   CENTER: LIVES BAR + GAME AREA (canvas)   ]   [ RIGHT PANEL ]
+
+    - LEFT PANEL   -> coin count + height reached
+    - CENTER       -> lives row sits ABOVE the canvas (HTML overlay); coins,
+                      player, and platforms are drawn INSIDE the canvas; the
+                      power-up status cards sit BESIDE the canvas as a plain
+                      sidebar (#powerup-status), not overlaying gameplay
+    - RIGHT PANEL  -> pause button + help/guide button
+
+    #app-frame is the big rounded panel from the wireframe; it's just a
+    visual container so the 3 columns read as one cohesive "game board".
+    ==========================================================================
+  -->
+  <div id="app-frame">
+
+    <!-- ============================ LEFT PANEL ============================ -->
+    <div class="left-panel">
+        <div class="stat-block" id="coin-stat">
+            <!-- ASSET PLACEHOLDER: swap src for your own coin UI icon -->
+            <img class="stat-icon" src="../assets/coin-icon.png" alt="おやつ" />
+            <span id="coin-count">0</span>
+        </div>
+        <div class="stat-block" id="height-stat">
+            <!-- ASSET PLACEHOLDER: swap src for your own height/altitude UI icon -->
+            <img class="stat-icon" src="../assets/height-icon.png" alt="高さ" />
+            <span id="height-count">0m</span>
+        </div>
+        <div class="stat-block" id="best-stat">
+            <!-- ASSET PLACEHOLDER: swap src for your own "best height" UI icon
+                 (e.g. a little trophy/star/paw-ribbon). Shows the highest height
+                 ever reached, saved in the browser (localStorage) across visits. -->
+            <img class="stat-icon" src="../assets/best-icon.png" alt="自己ベスト到達高度" />
+            <span id="best-count">0m</span>
+        </div>
+    </div>
+
+    <!-- ============================ CENTER COLUMN ============================ -->
+    <div class="center-column">
+
+        <div id="game-area">
+
+            <canvas id="gameCanvas"></canvas>
+
+            <!-- LIVES -->
+            <div id="lives-row" aria-label="残りライフ"></div>
+
+            <!-- Overlays (start / pause / game over / help) -->
+            <div id="start-screen" class="overlay">
+                <div class="overlay-card">
+                    <h1>🐾 ねこカフェ・クライム</h1>
+                    <p>あなたはこのカフェに来たばかりの新入りねこ…なのに、お客さんたちの「なでなで」が止まらない!<br>
+                    しつこい手から逃げるように、できるだけ高くのぼろう。おいしいおやつを集めながら、この一日を生き延びて!</p>
+                    <p><b>A/D</b> または <b>◀︎ ▶︎</b> キーで移動しよう。<br>ねこは着地すると自動でジャンプするよ。</p>
+                    <button id="start-btn" class="primary-btn">スタート</button>
+                    <button id="start-help-btn" class="secondary-btn">遊び方</button>
+                </div>
+            </div>
+
+            <div id="pause-screen" class="overlay hidden">
+                <div class="overlay-card">
+                    <h1>一時停止中</h1>
+                    <button id="resume-btn" class="primary-btn">再開する</button>
+                </div>
+            </div>
+
+            <div id="gameover-screen" class="overlay hidden">
+                <div class="overlay-card">
+                    <h1>ゲームオーバー</h1>
+                    <p id="final-stats"></p>
+                    <button id="restart-btn" class="primary-btn">もう一度遊ぶ</button>
+                  </div>
+            </div>
+
+            <!-- HELP -->
+            <div id="help-screen" class="overlay hidden">
+                <div class="overlay-card help-card">
+                    <h1>遊び方</h1>
+                    <p class="help-intro">
+                      <b>A/D</b> または <b>◀︎ ▶︎</b> キーで移動しよう。足場に着地すると
+                      自動でジャンプするから、左右に動かすだけでOK!
+                    </p>
+
+                    <h2>足場の種類</h2>
+                    <ul class="help-list" id="help-platform-list">
+                      <!-- ASSET PLACEHOLDER: each <img> below points at the same PNG used
+                           in-game (assets/platforms/*.png, shared via ../assets/). Swap those
+                           files (in the English version's assets folder) and this guide
+                           updates automatically. -->
+                        <li>
+                            <img src="../assets/platforms/normal.png" alt="ノーマル足場" />
+                            <div><strong>ノーマル</strong> — 標準的な足場。何度でも安全に着地できる。</div>
+                        </li>
+                        <li>
+                            <img src="../assets/platforms/breaking.png" alt="こわれる足場" />
+                            <div><strong>こわれる足場</strong> — 一度ジャンプすると割れて消えてしまう。長居は禁物!</div>
+                        </li>
+                        <li>
+                            <img src="../assets/platforms/spike.png" alt="とげ足場" />
+                            <div><strong>とげ</strong> — 触れるとライフを1つ失う。その場からプレイを続けられる。</div>
+                        </li>
+                        <li>
+                            <img src="../assets/platforms/trampoline.png" alt="トランポリン足場" />
+                            <div><strong>トランポリン</strong> — 通常よりもずっと高くジャンプできる。</div>
+                        </li>
+                    </ul>
+
+                    <h2>パワーアップ</h2>
+                    <p class="help-intro">
+                      パワーアップは足場の上に落ちていることも。また、おやつを
+                      <span id="help-coins-for-reward">20</span>個集めると、自動でランダムな
+                      パワーアップがもらえるよ!
+                    </p>
+                    <ul class="help-list" id="help-powerup-list">
+                      <!-- ASSET PLACEHOLDER: same idea — these <img> tags reuse the
+                           assets/powerups/*.png files (shared via ../assets/) used for
+                           in-game pickups. -->
+                        <li>
+                            <img src="../assets/powerups/magnet.png" alt="ねこレーダー" />
+                            <div><strong>ねこレーダー</strong> — 近くのおやつを自動で引き寄せる。効果時間は<span id="help-magnet-duration">8</span>秒。</div>
+                        </li>
+                        <li>
+                            <img src="../assets/powerups/wing.png" alt="ズーミーズ" />
+                            <div><strong>ズーミーズ</strong> — 猫の大暴走モード。重力を無視してぐんぐん上に飛んでいく。効果時間は<span id="help-wing-duration">10</span>秒。</div>
+                        </li>
+                        <li>
+                            <img src="../assets/powerups/shield.png" alt="はこシールド" />
+                            <div><strong>はこシールド</strong> — 箱に隠れて次の一撃をブロックする。使うと消える一回限りの効果 — 時間制限はなし。</div>
+                        </li>
+                    </ul>
+
+                    <button id="close-help-btn" class="primary-btn">わかった!</button>
+              </div>
+            </div>
+
+        </div><!-- /#game-area -->
+
+        <!-- POWER UPS — sits beside the canvas now, not overlaying gameplay -->
+        <div id="powerup-status"></div>
+    </div><!-- /.center-column -->
+
+    <!-- ============================ RIGHT PANEL ============================ -->
+    <div class="right-panel">
+        <button id="pause-btn" class="round-btn" aria-label="一時停止">
+            <svg viewBox="0 0 24 24" width="20" height="20">
+              <rect x="6" y="4" width="4" height="16" rx="1.5" fill="currentColor"/>
+              <rect x="14" y="4" width="4" height="16" rx="1.5" fill="currentColor"/>
+            </svg>
+        </button>
+        <button id="help-btn" class="round-btn" aria-label="遊び方">?</button>
+
+        <!-- Switches back to the English version (../index.html) -->
+        <a href="../index.html" class="lang-link" title="Play in English">English</a>
+    </div>
+
+  </div><!-- /#app-frame -->
+
+  <script src="js/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CAT JUMP</title>
+<link rel="icon" type="image/x-icon" href="assets/favicon.ico">
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!--
+    ==========================================================================
+    OVERALL LAYOUT — 3 columns, matching the provided wireframe:
+
+    [ LEFT PANEL ]   [   CENTER: LIVES BAR + GAME AREA (canvas)   ]   [ RIGHT PANEL ]
+
+    - LEFT PANEL   -> coin count + height reached
+    - CENTER       -> lives row sits ABOVE the canvas (HTML overlay); coins,
+                      player, and platforms are drawn INSIDE the canvas; the
+                      power-up status cards sit BESIDE the canvas as a plain
+                      sidebar (#powerup-status), not overlaying gameplay
+    - RIGHT PANEL  -> pause button + help/guide button
+
+    #app-frame is the big rounded panel from the wireframe; it's just a
+    visual container so the 3 columns read as one cohesive "game board".
+    ==========================================================================
+  -->
+  <div id="app-frame">
+
+    <!-- ============================ LEFT PANEL ============================ -->
+    <div class="left-panel">
+        <div class="stat-block" id="coin-stat">
+            <!-- ASSET PLACEHOLDER: swap src for your own coin UI icon -->
+            <img class="stat-icon" src="assets/coin-icon.png" alt="Coins" />
+            <span id="coin-count">0</span>
+        </div>
+        <div class="stat-block" id="height-stat">
+            <!-- ASSET PLACEHOLDER: swap src for your own height/altitude UI icon -->
+            <img class="stat-icon" src="assets/height-icon.png" alt="Height" />
+            <span id="height-count">0m</span>
+        </div>
+        <div class="stat-block" id="best-stat">
+            <!-- ASSET PLACEHOLDER: swap src for your own "best height" UI icon
+                 (e.g. a little trophy/star/paw-ribbon). Shows the highest height
+                 ever reached, saved in the browser (localStorage) across visits. -->
+            <img class="stat-icon" src="assets/best-icon.png" alt="Best Height" />
+            <span id="best-count">0m</span>
+        </div>
+    </div>
+
+    <!-- ============================ CENTER COLUMN ============================ -->
+    <div class="center-column">
+
+        <div id="game-area">
+
+            <canvas id="gameCanvas"></canvas>
+            
+            <!-- LIVES -->
+            <div id="lives-row" aria-label="Lives remaining"></div>
+
+            <!-- Overlays (start / pause / game over / help) -->
+            <div id="start-screen" class="overlay">
+                <div class="overlay-card">
+                    <h1>🐾 Cat Jump</h1>
+                    <p>You're the newest cat in the café... and the customers won't stop trying to pet you!<br>
+                    Climb as high as you can to escape the clingy hands, collect tasty treats, and survive the day!</p>
+                    <p>Use <b>A/D</b> or <b>◀︎ ▶︎</b> to move.<br>Your slime cat jumps automatically on landing.</p>
+                    <button id="start-btn" class="primary-btn">Start Game</button>
+                    <button id="start-help-btn" class="secondary-btn">How to Play</button>
+                </div>
+            </div>
+
+            <div id="pause-screen" class="overlay hidden">
+                <div class="overlay-card">
+                    <h1>Paused</h1>
+                    <button id="resume-btn" class="primary-btn">Resume</button>
+                </div>
+            </div>
+
+            <div id="gameover-screen" class="overlay hidden">
+                <div class="overlay-card">
+                    <h1>Game Over</h1>
+                    <p id="final-stats"></p>
+                    <button id="restart-btn" class="primary-btn">Play Again</button>
+                  </div>
+            </div>
+
+            <!-- HELP -->
+            <div id="help-screen" class="overlay hidden">
+                <div class="overlay-card help-card">
+                    <h1>How to Play</h1>
+                    <p class="help-intro">
+                      Move with <b>A/D</b> or <b>◀︎ ▶︎</b>. Your cat bounces automatically
+                      whenever it lands on a platform — just steer it left and right!
+                    </p>
+
+                    <h2>Platform Types</h2>
+                    <ul class="help-list" id="help-platform-list">
+                      <!-- ASSET PLACEHOLDER: each <img> below points at the same PNG used
+                           in-game (assets/platforms/*.png). Swap those files and this
+                           guide updates automatically. -->
+                        <li>
+                            <img src="assets/platforms/normal.png" alt="Normal platform" />
+                            <div><strong>Normal</strong> — standard platform, safe to land on again and again.</div>
+                        </li>
+                        <li>
+                            <img src="assets/platforms/breaking.png" alt="Breaking platform" />
+                            <div><strong>Breaking</strong> — cracks and falls apart after one jump. Don't linger!</div>
+                        </li>
+                        <li>
+                            <img src="assets/platforms/spike.png" alt="Spike platform" />
+                            <div><strong>Spike</strong> — costs one life on contact. You keep playing from where you landed.</div>
+                        </li>
+                        <li>
+                            <img src="assets/platforms/trampoline.png" alt="Trampoline platform" />
+                            <div><strong>Trampoline</strong> — launches you much higher than a normal jump.</div>
+                        </li>
+                    </ul>
+
+                    <h2>Power-Ups</h2>
+                    <p class="help-intro">
+                      Find power-ups sitting out on platforms, or earn one for free — collect
+                      <span id="help-coins-for-reward">20</span> treats and you'll automatically
+                      get a random power-up as a bonus!
+                    </p>
+                    <ul class="help-list" id="help-powerup-list">
+                      <!-- ASSET PLACEHOLDER: same idea — these <img> tags reuse the
+                           assets/powerups/*.png files used for in-game pickups. -->
+                        <li>
+                            <img src="assets/powerups/magnet.png" alt="Cat Detection" />
+                            <div><strong>Cat Detection</strong> — sniffs out and pulls nearby treats to you automatically. Lasts <span id="help-magnet-duration">8</span>s.</div>
+                        </li>
+                        <li>
+                            <img src="assets/powerups/wing.png" alt="Zoomies" />
+                            <div><strong>Zoomies</strong> — a burst of hyperactive cat speed, flying upward and ignoring gravity. Lasts <span id="help-wing-duration">10</span>s.</div>
+                        </li>
+                        <li>
+                            <img src="assets/powerups/shield.png" alt="Box Shield" />
+                            <div><strong>Box Shield</strong> — duck into a box to block the next hit, then it's gone. No timer — it lasts until used.</div>
+                        </li>
+                    </ul>
+
+                    <button id="close-help-btn" class="primary-btn">Got it!</button>
+              </div>
+            </div>
+            
+        </div><!-- /#game-area -->
+
+        <!-- POWER UPS — sits beside the canvas now, not overlaying gameplay -->
+        <div id="powerup-status"></div>
+    </div><!-- /.center-column -->
+
+    <!-- ============================ RIGHT PANEL ============================ -->
+    <div class="right-panel">
+        <button id="pause-btn" class="round-btn" aria-label="Pause">
+            <svg viewBox="0 0 24 24" width="20" height="20">
+              <rect x="6" y="4" width="4" height="16" rx="1.5" fill="currentColor"/>
+              <rect x="14" y="4" width="4" height="16" rx="1.5" fill="currentColor"/>
+            </svg>
+        </button>
+        <button id="help-btn" class="round-btn" aria-label="How to play">?</button>
+
+        <!-- Switches to the Japanese version (ja/index.html), which shares
+             this same assets/ folder and links back via ../index.html -->
+        <a href="ja/index.html" class="lang-link" title="日本語で遊ぶ">日本語</a>
+    </div>
+
+  </div><!-- /#app-frame -->
+
+  <script src="js/script.js"></script>
+</body>
+</html>

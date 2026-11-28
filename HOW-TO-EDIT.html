@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to edit your portfolio</title>
+<style>
+  body { font-family: system-ui, "Hiragino Sans", sans-serif; background: #f6f3ff; color: #2b2850; line-height: 1.7; margin: 0; }
+  main { max-width: 780px; margin: 0 auto; padding: 32px 20px 80px; }
+  h1 { font-size: 28px; margin-bottom: 4px; }
+  h2 { font-size: 20px; margin: 40px 0 8px; padding-top: 12px; border-top: 2px solid #ddd6ff; }
+  .lead { color: #5b5785; }
+  ol li, ul li { margin-bottom: 6px; }
+  code { background: #ebe6ff; padding: 1px 6px; border-radius: 4px; font-size: 14px; }
+  pre { background: #1e2240; color: #fdf6e3; padding: 14px 16px; border-radius: 10px; overflow-x: auto; font-size: 13px; line-height: 1.6; }
+  .tip { background: #fff7e0; border-left: 4px solid #ffc94d; padding: 10px 14px; border-radius: 6px; margin: 12px 0; }
+  .warn { background: #ffe9ee; border-left: 4px solid #ff6f91; padding: 10px 14px; border-radius: 6px; margin: 12px 0; }
+  nav a { display: inline-block; margin: 2px 8px 2px 0; color: #5a4fb0; }
+</style>
+</head>
+<body>
+<main>
+<h1>How to edit your portfolio</h1>
+<p class="lead">Everything about your works (images, titles, text) is in one file: <code>works.js</code>. You don't need to touch <code>index.html</code> for normal changes.</p>
+<nav>
+  <a href="#open">1. Open</a><a href="#files">2. Files</a><a href="#swap">3. Swap an image</a><a href="#addimg">4. Add an image</a>
+  <a href="#text">5. Change text</a><a href="#add">6. Add a work</a><a href="#order">Reorder works</a><a href="#remove">7. Remove a work</a>
+  <a href="#about">8. About & contact</a><a href="#broken">9. If it breaks</a><a href="#online">10. Put it online</a><a href="#design">11. Change the design</a>
+</nav>
+
+<h2 id="open">1. Open the site</h2>
+<ol>
+  <li>Open the <b>ami-portfolio</b> folder.</li>
+  <li>Double-click <code>index.html</code>. It opens in your browser.</li>
+  <li>After you edit something, save the file, then reload the browser page (<b>⌘ + R</b>).</li>
+</ol>
+<div class="warn">Always keep the folder together. If you move <code>index.html</code> out of the folder, the site can't find its images.</div>
+
+<h2 id="files">2. What's in the folder</h2>
+<pre>ami-portfolio/
+├── index.html          ← the site (design + game screens)
+├── works.js            ← YOUR WORKS: edit this one
+├── world.js            ← THE ATELIER: objects, what they say, where you can walk
+├── style.css           ← DESIGN: colors, fonts, sizes
+├── HOW-TO-EDIT.html    ← this guide
+├── images/
+│   ├── profile.jpg     ← your photo on the Status screen
+│   ├── ui/             ← pixel frames for windows, slots, buttons
+│   ├── world/          ← the atelier room + your character sprite
+│   ├── web/            ← one folder per work
+│   ├── ads/
+│   ├── character/
+│   ├── games/
+│   └── other/
+└── game/cat-jump/      ← the playable game</pre>
+<p>To edit <code>works.js</code>, open it in <b>VS Code</b> (right-click → Open With → Visual Studio Code). VS Code shows mistakes with red underlines, which helps a lot.</p>
+
+<h2 id="swap">3. Swap an image (easiest)</h2>
+<ol>
+  <li>Go to the work's folder, for example <code>images/web/nikokyu-dental/</code>.</li>
+  <li>Find the image you want to change, for example <code>02-top-page-pc.jpg</code>.</li>
+  <li>Save your new image <b>with exactly the same name</b>, as a JPG, and replace the old file.</li>
+  <li>Reload the browser. Done.</li>
+</ol>
+<div class="tip"><b>Export tip (Photoshop):</b> File → Export → Export As → JPG, quality 70–80%, width 1000–1600px. Small files load faster online. Try to keep each image under 500 KB.</div>
+<p>If your new image has a <b>different name</b> or is a <b>PNG</b>, put it in the same folder, then change its path in <code>works.js</code> (see step 4).</p>
+
+<h2 id="addimg">4. Add an image to a work</h2>
+<ol>
+  <li>Put the image in the work's folder, for example <code>images/ads/buldak/03-poster.jpg</code>.</li>
+  <li>In <code>works.js</code>, find the work (search with <b>⌘ + F</b>, for example <code>Buldak</code>).</li>
+  <li>Find its <code>gallery: [</code> list and add one line. The format is: path, English caption, Japanese caption.</li>
+</ol>
+<pre>gallery: [
+  ["images/ads/buldak/01-mockup.jpg", "Mockup", "掲示イメージ"],
+  ["images/ads/buldak/02-final-ad.jpg", "Final ad", "完成広告"],
+  ["images/ads/buldak/03-poster.jpg", "Poster", "ポスター"]      ← new line
+]</pre>
+<div class="warn">Every line in the list needs a comma at the end, <b>except the last one</b>. So add a comma to the line before your new line.</div>
+<p><b>Cover picture</b> (the square in the Items screen): change the <code>img:</code> line to the image you want.</p>
+<p><b>Change the order</b>: move the lines up or down. The first line is shown first.</p>
+
+<h2 id="text">5. Change text</h2>
+<p>Each text has English (<code>en</code>) and Japanese (<code>ja</code>). Only change the words <b>inside the quotes</b>.</p>
+<pre>hook: { en: "A warmer, friendlier redesign.", ja: "温かく親しみやすくリデザイン。" },</pre>
+<ul>
+  <li><b>hook</b>: the one short line in the preview.</li>
+  <li><b>role, target, goal, concept, result</b>: the case study in the Inspect window.</li>
+  <li><b>process</b>: numbered steps. <b>points</b>: the design points list.</li>
+  <li><b>more</b> (optional): extra sections, like the ad copy for Seria or the four seasons for JR East. Each section has a <code>title</code>, an optional <code>intro</code>, and <code>items</code> with <code>h</code> (small heading), <code>copy</code> (quoted ad copy, line breaks kept) and <code>t</code> (text). Copy one from Seria to start.</li>
+  <li><b>year</b>: for example <code>year: "2026",</code></li>
+  <li>To hide something, leave it empty: <code>""</code></li>
+</ul>
+<div class="tip">Need quote marks inside the text? Use 「」 in Japanese, or write <code>\"</code> in English: <code>"\"Ordinary is boring.\""</code></div>
+
+<h2 id="add">6. Add a new work</h2>
+<ol>
+  <li>Make a folder for its images, for example <code>images/other/my-new-work/</code>, and put the images inside.</li>
+  <li>Open <code>works.js</code> and scroll to the very end. It ends with <code>}</code> then <code>];</code></li>
+  <li>Type a comma right after that last <code>}</code>.</li>
+  <li>Paste this block after the comma (before <code>];</code>) and fill it in:</li>
+</ol>
+<pre>  {   // My new work
+    cat: "other",
+    img: "images/other/my-new-work/01-cover.jpg",
+    name: { en: "Title", ja: "タイトル" },
+    type: { en: "Poster", ja: "ポスター" },
+    year: "2026",
+    tools: ["Photoshop", "Illustrator"],
+    hook: { en: "One short line.", ja: "ひとことの説明。" },
+    role: { en: "", ja: "" },
+    target: { en: "", ja: "" },
+    goal: { en: "", ja: "" },
+    concept: { en: "", ja: "" },
+    process: [
+      { en: "Step one", ja: "ステップ1" },
+      { en: "Step two", ja: "ステップ2" }
+    ],
+    points: [
+      { en: "A design point", ja: "デザインのポイント" }
+    ],
+    result: { en: "", ja: "" },
+    gallery: [
+      ["images/other/my-new-work/01-cover.jpg", "Final", "完成"],
+      ["images/other/my-new-work/02-process.jpg", "Process", "制作過程"]
+    ]
+  }</pre>
+<p><code>cat</code> decides the tab: <code>"web"</code>, <code>"ad"</code>, <code>"character"</code> or <code>"other"</code>. Paste the block anywhere between two works (with a comma between blocks), then add its English name to the <code>ORDER</code> list to choose where it shows.</p>
+<p>Want a "NEW" badge? Add <code>badge: "NEW",</code> under <code>cat</code>.</p>
+
+<h2 id="order">Change the order of works</h2>
+<p>Near the top of <code>works.js</code> there is a list called <code>ORDER</code>, with one short list per tab:</p>
+<pre>var ORDER = {
+  web: [   // Web
+    "Nikokyu Dental",
+    "Kuramae Kindergarten",
+    "Suginami Animation Museum",
+    ...
+  ],
+  ad: [   // Ads &amp; Posters
+    "Dr Pepper",
+    ...</pre>
+<ol>
+  <li>Find the tab you want to change, for example <code>web</code>.</li>
+  <li>Cut a whole line (select it, <b>⌘ + X</b>) and paste it where you want it (<b>⌘ + V</b>). The top line shows first.</li>
+  <li>Save and reload the browser.</li>
+</ol>
+<div class="tip">Every line ends with a comma, even the last one. That's fine. In VS Code you can also put your cursor on a line and press <b>Option + ↑</b> or <b>Option + ↓</b> to move it up or down.</div>
+<p>The names must match the English <code>name</code> of the work exactly. If you add a new work and don't list it here, it shows at the end of its tab. The <b>All</b> tab follows the same order, one category after another.</p>
+
+<h2 id="logowall">Logo Wall</h2>
+<p>The Logo Wall shows every logo as a clickable tile. Clicking one shows it bigger with its description.</p>
+<ol>
+  <li>Put the logo in <code>images/other/logo-wall/</code> as a <b>transparent PNG</b>.</li>
+  <li>In <code>works.js</code>, find <code>// Logo Wall</code> and add one line to its <code>gallery</code>:</li>
+</ol>
+<pre>["images/other/logo-wall/my-logo.png", "Name — what the idea is", "名前 — 説明"],</pre>
+<p>The part before <b>—</b> becomes the tile name. To change the small square picture in the Items screen, replace <code>images/other/logo-wall/cover.jpg</code>.</p>
+
+<h2 id="remove">7. Remove a work</h2>
+<ol>
+  <li>Select the whole block, from its <code>{</code> to its <code>}</code>.</li>
+  <li>Delete it, together with the comma after it. If it was the last work, delete the comma before it instead.</li>
+</ol>
+
+<h2 id="about">8. About (Status) and contact (Letters)</h2>
+<p>These are in <code>index.html</code>. Search (⌘ + F) for:</p>
+<ul>
+  <li><code>STATUS</code>: your story, HP/MP/EXP, education. Skill bars: change <code>--lv:4</code> (1 to 5).</li>
+  <li><code>LETTERS</code>: email, LinkedIn, Instagram and Pando links.</li>
+  <li>Your photo: replace <code>images/profile.jpg</code>.</li>
+</ul>
+
+<h2 id="broken">9. If the page breaks</h2>
+<p>If the Items screen is empty after an edit, there is usually a small typo in <code>works.js</code>:</p>
+<ul>
+  <li>A missing comma between two lines or two works</li>
+  <li>An extra comma after the last line in a list</li>
+  <li>A missing quote <code>"</code></li>
+</ul>
+<p>Press <b>⌘ + Z</b> in VS Code to undo, or check where VS Code shows a red line. You can also send me the file and I'll fix it.</p>
+
+<h2 id="online">10. Put it online (free)</h2>
+<ol>
+  <li>Go to <b>app.netlify.com/drop</b> and log in.</li>
+  <li>Drag the whole <b>ami-portfolio</b> folder onto the page.</li>
+  <li>Netlify gives you a link you can share. To update, drag the folder again.</li>
+</ol>
+
+<h2 id="design">11. Change the design</h2>
+<p>The design has two parts: <b>style.css</b> (colors, fonts, sizes) and the <b>pixel images</b> in <code>images/ui/</code>. You can repaint those images in Photoshop.</p>
+
+<h3>Colors</h3>
+<p>Open <code>style.css</code>. The colors are at the very top, inside <code>:root { … }</code>. Change a color code and every screen updates:</p>
+<pre>--paper: #f7e6bf;      /* parchment (inside the windows) */
+--wood: #a0612d;       /* wood frames, tabs */
+--red: #c4473a;        /* cursor ▶ and headings */
+--green: #5f9c48;      /* tags, skill bars */</pre>
+
+<h3>Fonts</h3>
+<p>Also in <code>:root</code>: <code>--pixel</code> is the pixel font (titles, menus, buttons) and <code>--body</code> is the easy-to-read font (long text). The fonts come from Google Fonts. To try another pixel font, pick one at fonts.google.com, add it to the <code>&lt;link&gt;</code> line in <code>index.html</code>, and put its name in <code>--pixel</code>.</p>
+
+<h3>Documents (portfolio PDF, resume, CV)</h3>
+<p>The Documents window (easel sign, quick menu, and Contact) shows a row for each PDF in the <code>documents</code> folder:</p>
+<pre>documents/portfolio.pdf
+documents/resume.pdf
+documents/cv.pdf</pre>
+<ol>
+  <li><b>Add or update a PDF:</b> save it in the <code>documents</code> folder with the exact name above. Replace the old file if there is one.</li>
+  <li><b>Show the Resume / CV rows:</b> they are hidden until you add the files. Open <code>index.html</code>, search for <code>&lt;li class="doc" hidden&gt;</code>, and delete the word <code>hidden</code> (keep <code>&lt;li class="doc"&gt;</code>).</li>
+  <li><b>Hide a row:</b> add <code>hidden</code> back.</li>
+</ol>
+<div class="tip">For faster downloads, export from InDesign with the <b>[Smallest File Size]</b> preset.</div>
+
+<h3>The atelier (the room you walk in)</h3>
+<p>The room, the furniture and your character are PNG files in <code>images/world/</code>:</p>
+<pre>room-day.png / room-sunset.png / room-night.png      1536 × 1024 px (same layout)
+props/drafting-desk.png, easel.png, bookshelf.png,
+      owl-perch.png, rinse-cauldron.png, gin.png      transparent, any size
+painter-witch-idle.png    384 × 128: 4 standing frames (front, left, right, back), 96 × 128 each
+painter-witch-walk.png    384 × 512: 4 rows (front, left, right, back) × 4 walking frames
+ami-portrait-normal.png / ami-portrait-happy.png      200 × 176 (your face next to the text box)</pre>
+<ul>
+  <li><b>room-*.png</b>: the empty room. One file per time of day: day 6:00–15:59, sunset 16:00–18:59, night 19:00–5:59.</li>
+  <li><b>props/*.png</b>: furniture you can walk in front of and behind. Gin the cat is decoration only.</li>
+  <li><b>painter-witch-*.png</b>: mini-you. Her feet are at (48, 116) in every frame. In <code>world.js</code>, <code>me: { scale: 2 }</code> sets how big she shows.</li>
+  <li><b>ami-portrait-*.png</b>: your face beside the text box.</li>
+</ul>
+<ol>
+  <li>Open the PNG in Photoshop and paint with the <b>Pencil tool</b> so the edges stay sharp.</li>
+  <li>Keep the same size and save as PNG with the same name.</li>
+  <li>If you <b>move furniture</b>, open <code>world.js</code> and update its numbers: <code>blocks</code> (where you can't walk), <code>props</code> (each picture's top-left <code>at: [x, y]</code> and <code>w</code> = how wide it shows in the room. The height follows the picture, so a replaced PNG of any size shows at the same size) and <code>objects</code> (where you stand to look at something).</li>
+  <li><b>Add a new prop:</b> save it in <code>images/world/props/</code>, then add a line to <code>props</code> in <code>world.js</code>, e.g. <code>{ img: "lamp", at: [600, 700] },</code> (no ".png").</li>
+</ol>
+<div class="tip">All numbers in <code>world.js</code> are pixels in the 1536 × 1024 room, written as [left, top, right, bottom]. In Photoshop, open the Info panel (F8) to see the pixel position under your cursor.</div>
+<p><b>Teleport spots:</b> when someone clicks an object, mini-you teleports to its <code>stand:</code> spot ([x, y] of the feet). If you move furniture, move this too.</p>
+<p><b>Signs (labels):</b> each object with a sign has <code>label:</code> (the words on the sign) and <code>labelAt:</code> (the center of the wooden plaque, [x, y]). Clicking a sign opens that section right away. Remove the <code>label</code> to hide a sign.</p>
+<p><b>Change what things say:</b> in <code>world.js</code>, each object has <code>en:</code> and <code>ja:</code> text. <code>open:</code> chooses which screen opens: <code>"items"</code> (Works), <code>"status"</code> (About), <code>"letters"</code> (Contact) or <code>"options"</code>.</p>
+
+<h3>Window frames, buttons and icons</h3>
+<p>These are tiny pixel PNGs in <code>images/ui/</code>. The site shows them 2× bigger and stretches them like a 9-slice: the corners stay the same and the middle stretches. Keep the same size and the same corner (slice) size when you repaint them.</p>
+<pre>window-frame.png            64×48  every window                         slice 10
+dialogue-panel.png          64×48  speech box, text boxes, Documents rows slice 8
+button-default.png          64×28  buttons, tabs, Menu/Sound/日本語     slice 7
+button-selected.png         64×28  same, on hover / chosen              slice 7
+label-sign.png              64×24  room signs, "Please call me Ami!", favorite quests  slice 7
+inventory-default.png       36×36  item slots, quest log boxes          slice 7
+inventory-selected.png      36×36  chosen slot, "Next quest" box        slice 7
+time-container.png          96×36  time-of-day bar, window title tabs, item panel  slice 8
+time-button-default.png     32×32  time buttons, × close, big icons     slice 6
+time-button-selected.png    32×32  same, chosen / hover                 slice 6
+skill-bar-track.png         64×16  skill bar background                 slice 6
+skill-bar-fill.png          48×10  skill bar fill                       slice 3
+proficiency-star-filled.png 24×24  language star (filled)
+proficiency-star-empty.png  24×24  language star (empty)
+icons/day, sunset, night, auto.png   24×24  time-of-day buttons
+icons/mail.png, document.png         24×24  Letters and Documents</pre>
+<p>Everything else (text, the hint bar, image arrows' symbols, page dots, tags, the photo frame) is drawn with code in <code>style.css</code>, using the colors at the top of the file (<code>:root</code>). Change a color there and it changes everywhere.</p>
+<div class="tip">To zoom in Photoshop without blur: View → 400%. If you resize a pixel image, use Image → Image Size → Resample: <b>Nearest Neighbor (hard edges)</b>.</div>
+</main>
+</body>
+</html>
