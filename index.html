@@ -528,14 +528,7 @@ function showSlide(n, silent) {
   if (!silent) sfx.move();
 }
 function playGame() {
-  var stage = $("#stage"); stage.classList.remove("tall"); stage.classList.add("playing");
-  stage.innerHTML = "";
-  var f = document.createElement("iframe");
-  f.title = "Cat Jump"; f.setAttribute("allow", "autoplay");
-  f.src = state.lang === "ja" ? "game/cat-jump/ja/index.html" : "game/cat-jump/index.html";
-  stage.appendChild(f);
-  $("#cap").textContent = L("Click the game, then use A/D or ◀ ▶ to move. Use the arrows below to see the images.", "ゲームをクリックして、A/Dまたは◀▶で移動。下の矢印で画像に戻ります。");
-  setTimeout(function () { try { f.focus(); } catch (e) {} }, 300);
+  window.open(state.lang === "ja" ? "game/cat-jump/ja/index.html" : "game/cat-jump/index.html", "_blank", "noopener");
   sfx.select();
 }
 function nextWork(d) {
